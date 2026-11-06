@@ -16,36 +16,12 @@ function Header({ onReset, analysisComplete, mode }) {
       </div>
       <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
         {analysisComplete && (
-          <button 
-            onClick={onReset}
-            style={{
-              padding: '8px 16px',
-              background: 'transparent',
-              border: '1px solid var(--border)',
-              borderRadius: 8,
-              color: 'var(--fg-secondary)',
-              fontSize: 13,
-              fontWeight: 500,
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: 6,
-              transition: 'all 0.2s'
-            }}
-            onMouseEnter={(e) => { e.currentTarget.style.borderColor = 'var(--accent)'; e.currentTarget.style.color = 'var(--accent)'; }}
-            onMouseLeave={(e) => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.color = 'var(--fg-secondary)'; }}
-          >
+          <button className="reset-btn" onClick={onReset}>
             <RotateCcw size={14} />
             New Analysis
           </button>
         )}
-        <div style={{ 
-          width: 8, 
-          height: 8, 
-          borderRadius: '50%', 
-          background: analysisComplete ? 'var(--success)' : 'var(--fg-muted)',
-          boxShadow: analysisComplete ? '0 0 8px var(--success)' : 'none'
-        }} />
+        <div className={`status-dot ${analysisComplete ? 'on' : ''}`} />
       </div>
     </header>
   );

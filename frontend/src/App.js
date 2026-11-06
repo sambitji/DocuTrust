@@ -22,9 +22,16 @@ const TABS = [
   { id: 'rules', label: 'Rules', Icon: ListChecks },
   { id: 'decisions', label: 'Review decisions', Icon: History },
 ];
+const TAB_IDS = TABS.map((t) => t.id);
+
+// Installed-app shortcuts deep-link to ?tab=review / ?tab=rules.
+function readTabFromUrl() {
+  const tab = new URLSearchParams(window.location.search).get('tab');
+  return TAB_IDS.includes(tab) ? tab : 'overview';
+}
 
 function App() {
-  const [activeTab, setActiveTab] = useState('overview');
+  const [activeTab, setActiveTab] = useState(readTabFromUrl);
   const [step, setStep] = useState(STEP.UPLOAD);
   const [files, setFiles] = useState(backendEnabled() ? [] : MOCK_FILES);
   const [findings, setFindings] = useState([]);
@@ -47,7 +54,18 @@ function App() {
   const [tabError, setTabError] = useState('');
 
   const selectedFinding = findings.find((f) => f.id === selectedFindingId) || null;
+
+  // Tab switches keep the URL in sync so an installed-app shortcut can deep-link.
+  const selectTab = useCallback((id) => {
+    setActiveTab(id);
+    const path = id === 'overview'
+      ? window.location.pathname
+      : `${window.location.pathname}?tab=${id}`;
+    window.history.replaceState(null, '', path);
+  }, []);
+
   const analysisComplete = step === STEP.RESULTS;
+
   const counts = {
     critical: findings.filter((f) => f.severity === 'critical').length,
     warning: findings.filter((f) => f.severity === 'warning').length,
@@ -88,6 +106,41 @@ function App() {
     loadTabData();
     return () => { cancelled = true; };
   }, [activeTab]);
+
+  // Pointer-driven 3D tilt for the raised cards. Fine pointers only, and off
+  // for users who asked the OS for reduced motion.
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return undefined;
+    if (!window.matchMedia('(pointer: fine)').matches) return undefined;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    let current = null;
+    const clear = (el) => {
+      if (!el) return;
+      el.style.removeProperty('--rx');
+      el.style.removeProperty('--ry');
+      el.classList.remove('tilting');
+    };
+    const onMove = (e) => {
+      const target = e.target instanceof Element ? e.target.closest('.tilt-card') : null;
+      if (target !== current) { clear(current); current = target; }
+      if (!target) return;
+      const r = target.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      const px = (e.clientX - r.left) / r.width - 0.5;
+      const py = (e.clientY - r.top) / r.height - 0.5;
+      target.classList.add('tilting');
+      target.style.setProperty('--ry', `${(px * 9).toFixed(2)}deg`);
+      target.style.setProperty('--rx', `${(1.2 - py * 8).toFixed(2)}deg`);
+    };
+    const reset = () => { clear(current); current = null; };
+    window.addEventListener('pointermove', onMove, { passive: true });
+    window.addEventListener('blur', reset);
+    return () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('blur', reset);
+      reset();
+    };
+  }, []);
 
   const handleAnalyze = useCallback(async () => {
     setActiveTab('review');
@@ -188,7 +241,7 @@ function App() {
             role="tab"
             aria-selected={activeTab === id}
             className={`app-tab ${activeTab === id ? 'active' : ''}`}
-            onClick={() => setActiveTab(id)}
+            onClick={() => selectTab(id)}
           >
             <Icon size={16} /> <span>{label}</span>
             {id === 'review' && findings.length > 0 && <span className="tab-count">{findings.length}</span>}
@@ -326,12 +379,12 @@ function OverviewPage({ health, backendEnabled: live, tabLoading, tabError, mode
         <MetricCard label="Backend" value={tabLoading ? 'Checking…' : live ? (health ? (serviceOk ? 'Online' : 'Issue') : 'Not checked') : 'Fixture mode'} detail={live ? (health?.store?.database || 'Waiting for health response') : 'No backend URL configured'} Icon={live ? Wifi : WifiOff} />
       </div>
       <div className="overview-grid">
-        <article className="surface-card">
+        <article className="surface-card tilt-card">
           <div className="card-heading"><div><span className="eyebrow">CURRENT RUN</span><h2>Analysis status</h2></div><span className={`status-pill ${mode || 'idle'}`}>{mode || 'Not run yet'}</span></div>
           <p className="muted-copy">{findings.length ? 'The latest analysis is available in the Review Workspace. Select a finding to view its evidence on the PDF.' : 'Run a clean or labeled-mutation synthetic set to populate this overview.'}</p>
           <button className="text-action" onClick={onGoReview}>Go to review <ArrowRight size={14} /></button>
         </article>
-        <article className="surface-card">
+        <article className="surface-card tilt-card">
           <div className="card-heading"><div><span className="eyebrow">TRUST BOUNDARY</span><h2>Human review stays central</h2></div><Shield size={20} className="mint-icon" /></div>
           <p className="muted-copy">Checks surface evidence and possible inconsistencies. An authorized reviewer evaluates each finding; the system does not issue an approval verdict.</p>
           <div className="mini-points"><span><CheckCircle size={14} /> Source-linked findings</span><span><CheckCircle size={14} /> Risk signals, not verdicts</span></div>
@@ -344,7 +397,7 @@ function OverviewPage({ health, backendEnabled: live, tabLoading, tabError, mode
 }
 
 function MetricCard({ label, value, detail, Icon }) {
-  return <article className="metric-card"><div className="metric-top"><span>{label}</span><Icon size={17} /></div><strong>{value}</strong><small>{detail}</small></article>;
+  return <article className="metric-card tilt-card"><div className="metric-top"><span>{label}</span><Icon size={17} /></div><strong>{value}</strong><small>{detail}</small></article>;
 }
 
 function RulesPage({ rules, rulesHash, loading, error, backendEnabled: live }) {
@@ -363,7 +416,7 @@ function RulesPage({ rules, rulesHash, loading, error, backendEnabled: live }) {
 
 function RuleCard({ rule }) {
   const verified = rule.verified === true;
-  return <article className="rule-card">
+  return <article className="rule-card tilt-card">
     <div className="rule-card-top"><span className="rule-id">{rule.id}</span><span className={`verification-pill ${verified ? 'verified' : 'pending'}`}>{verified ? 'Verified' : 'Needs verification'}</span></div>
     <h2>{rule.name}</h2>
     <p className="rule-scope">Applies to: {(rule.applies_to || []).join(' · ') || 'Not specified'}</p>

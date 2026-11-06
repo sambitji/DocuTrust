@@ -6,9 +6,9 @@ pdfjsLib.GlobalWorkerOptions.workerSrc =
   `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLib.version}/pdf.worker.min.js`;
 
 const DOC_META = {
-  part1: { color: '#3b82f6', label: 'Part-I Application' },
-  land: { color: '#22c55e', label: 'Land Document' },
-  faculty: { color: '#f59e0b', label: 'Faculty List (FIS)' },
+  part1: { color: '#b6ff2e', label: 'Part-I Application' },
+  land: { color: '#b6ff2e', label: 'Land Document' },
+  faculty: { color: '#b6ff2e', label: 'Faculty List (FIS)' },
 };
 
 const PAGE_WIDTH = 595.28; // A4, points
@@ -95,12 +95,12 @@ function PDFViewer({ docType, file, findings, selectedFindingId, showOverlays, o
     // Coloured header band
     ctx.fillStyle = color;
     ctx.fillRect(0, 0, PAGE_WIDTH, 66);
-    ctx.fillStyle = '#ffffff';
+    ctx.fillStyle = '#141416';
     ctx.font = 'bold 19px Inter, sans-serif';
     ctx.textAlign = 'left';
     ctx.fillText(DOC_META[docType].label, 42, 32);
     ctx.font = '10px Inter, sans-serif';
-    ctx.fillStyle = 'rgba(255,255,255,0.9)';
+    ctx.fillStyle = 'rgba(20,20,22,0.75)';
     ctx.fillText('SYNTHETIC DEMO DOCUMENT — NOT A REAL FILING', 42, 52);
 
     let y = 118;
@@ -108,7 +108,7 @@ function PDFViewer({ docType, file, findings, selectedFindingId, showOverlays, o
     getMockContent(docType, page).forEach((line) => {
       if (y > PAGE_HEIGHT - 70) return;
       ctx.font = `${line.bold ? 'bold ' : ''}13px Inter, sans-serif`;
-      ctx.fillStyle = line.color || '#1e293b';
+      ctx.fillStyle = line.color || '#2b2b30';
       ctx.fillText(line.text, 56, y);
       y += 22;
     });
@@ -287,7 +287,7 @@ function PDFViewer({ docType, file, findings, selectedFindingId, showOverlays, o
             className={`doc-tab ${docType === key ? 'active' : ''}`}
             style={
               docType === key
-                ? { background: meta.color, borderColor: meta.color, color: '#0f172a' }
+                ? { background: meta.color, borderColor: meta.color, color: '#141416' }
                 : undefined
             }
           >

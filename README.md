@@ -60,4 +60,5 @@ python -m backend.pipeline_selftest   # pipeline + routes
 python -m backend.live_http_test      # real HTTP: CORS, cache, reviews
 cd frontend && npm run smoke          # fixture UI, 23 checks
 cd frontend && npm run smoke:live     # live UI end-to-end, 30 checks
+cd frontend && npm run pwa            # installable/offline app, 17 checks
 ```

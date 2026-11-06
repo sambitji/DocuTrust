@@ -2,9 +2,9 @@ import React, { useCallback, useRef, useState } from 'react';
 import { AlertTriangle, Check, Clock, Download, FileText, Info, Loader2, Search, Server, Shield, Upload, Zap } from 'lucide-react';
 
 const DOCS = [
-  { type: 'part1', label: 'Part-I Application', hint: 'Name file with “part1” or “application”', color: '#3b82f6' },
-  { type: 'land', label: 'Land Deed / Document', hint: 'Name file with “land” or “deed”', color: '#22c55e' },
-  { type: 'faculty', label: 'Faculty List (FIS)', hint: 'Name file with “faculty” or “fis”', color: '#f59e0b' },
+  { type: 'part1', label: 'Part-I Application', hint: 'Name file with “part1” or “application”', color: '#b6ff2e' },
+  { type: 'land', label: 'Land Deed / Document', hint: 'Name file with “land” or “deed”', color: '#b6ff2e' },
+  { type: 'faculty', label: 'Faculty List (FIS)', hint: 'Name file with “faculty” or “fis”', color: '#b6ff2e' },
 ];
 
 function inferType(filename) {

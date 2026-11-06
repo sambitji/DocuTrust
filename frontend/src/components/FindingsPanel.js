@@ -40,9 +40,9 @@ function FindingsPanel({ findings, selectedFinding, onSelectFinding, onApprove, 
 
   const getSeverityColor = (severity) => {
     switch (severity) {
-      case 'critical': return '#ef4444';
+      case 'critical': return '#ff5f56';
       case 'warning': return '#f59e0b';
-      case 'info': return '#3b82f6';
+      case 'info': return '#5b9bff';
     }
   };
 
@@ -109,9 +109,11 @@ function FindingCard({ finding, isSelected, onClick, onApprove, onOverride, getS
       onClick={onClick}
       style={{ 
         cursor: 'pointer',
-        background: isSelected ? 'rgba(34, 211, 238, 0.03)' : 'var(--card-bg)',
-        borderColor: isSelected ? 'var(--accent)' : finding.severity === 'critical' ? 'rgba(239, 68, 68, 0.5)' : finding.severity === 'warning' ? 'rgba(245, 158, 11, 0.5)' : 'rgba(59, 130, 246, 0.5)',
-        boxShadow: isSelected ? '0 0 0 1px var(--accent), 0 4px 20px rgba(0,0,0,0.2)' : 'none'
+        background: isSelected ? 'linear-gradient(165deg, rgba(182,255,46,.1), rgba(182,255,46,.03))' : 'var(--card-bg)',
+        borderColor: isSelected ? 'var(--accent)' : finding.severity === 'critical' ? 'rgba(255,95,86,0.5)' : finding.severity === 'warning' ? 'rgba(245,158,11,0.5)' : 'rgba(91,155,255,0.5)',
+        boxShadow: isSelected
+          ? '0 0 0 1px var(--accent), inset 0 1px 0 rgba(255,255,255,.1), 0 30px 46px -24px rgba(0,0,0,1), 0 0 26px -10px rgba(182,255,46,.45)'
+          : 'none'
       }}
     >
       <div className="finding-header">

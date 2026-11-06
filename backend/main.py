@@ -225,4 +225,4 @@ def clear_reviews() -> dict[str, Any]:
 
 @app.get("/rules", response_model=RulesResponse)
 def list_rules() -> dict[str, Any]:
-    return {"rules": rules_mod.RULES, "sha256": rules_mod.rules_sha256()}
+    return {"rules": list(rules_mod.RULES.values()), "sha256": rules_mod.rules_sha256()}

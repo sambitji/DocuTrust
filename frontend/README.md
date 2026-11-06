@@ -17,6 +17,48 @@ Build for demo:
 npm run build      # production bundle in build/
 ```
 
+## Install as an app (PWA)
+
+The production build is an installable, offline-capable app — same React code,
+no wrapper.
+
+```powershell
+# Offline-first build (fixture pipeline works with no server at all):
+$env:REACT_APP_API_URL=''; npm run build
+# — or keep frontend/.env to bake the backend URL in for live mode:
+npm run build
+
+npx serve -s build -l 4173     # any static host works; HTTPS or localhost required for the service worker
+```
+
+| Where | How |
+|---|---|
+| Android / desktop Chrome, Edge | open the URL → menu → **Install DocuTrust** (or the install icon in the address bar) |
+| iPhone / iPad (Safari) | Share → **Add to Home Screen** |
+| Windows | **Install app** from the Edge/Chrome menu, then pin to Start |
+
+It launches in its own window with the lime-shield icon, a charcoal status bar
+and two shortcuts (Review workspace, Rules) that deep-link via `?tab=`.
+
+What makes it an app:
+
+| File | Purpose |
+|---|---|
+| `public/manifest.json` | name, `display: standalone`, charcoal theme colour, icons, shortcuts |
+| `public/icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png` | lime shield on charcoal (generated, see `scripts/`) |
+| `public/sw.js` | shell + hashed-asset cache, network-first navigations, pdf.js worker/fonts cached on first use. **API responses are never cached** — analysis and officer reviews must reach the backend when it is up |
+| `src/index.js` | registers the service worker (production builds only) |
+
+**Offline behaviour:** once opened online, the shell is cached, so the app opens
+with no network and the fixture pipeline still runs end-to-end (upload → findings
+→ evidence → approve). With a baked backend URL, an unreachable backend falls
+back to the committed fixtures through `src/services/api.js`; only a *fresh* live
+analysis needs the server.
+
+```bash
+npm run pwa        # 17 checks: manifest, icons, SW activation, offline reload + offline analysis, shortcut deep link
+```
+
 ## Backend wiring
 
 The live path is **opt-in**. Set `REACT_APP_API_URL` (copy `.env.example` to `.env`,
@@ -58,6 +100,7 @@ python -m backend.pipeline_selftest   # pipeline + routes via TestClient
 python -m backend.live_http_test      # real HTTP: CORS, cache, review persistence
 npm run smoke                         # fixture path, 23 checks
 npm run smoke:live                    # live path end-to-end, 30 checks
+npm run pwa                           # installable/offline path, 17 checks
 ```
 
 Live smoke flow: load the **forged** set → expect 7 findings (4 critical, 3 warning),
@@ -71,6 +114,30 @@ human-checked against the printed APH 2024-27 handbook. Unverified rules cite th
 clause **category only** (no quoted text) — a quote we could not verify is a quote we
 do not print. The findings panel renders `clause quote pending verification against
 printed APH` in that case.
+
+## Theme — Charcoal + Lime Green (3D material)
+
+The whole site is one material system, defined once in `src/index.css` under `:root`:
+
+| Token | Value | Use |
+|---|---|---|
+| `--bg-base` → `--bg-tertiary` | `#141416`, `#1a1a1d`, `#212125`, `#2b2b30` | Charcoal surfaces: page, panel, card, raised |
+| `--accent` / `--accent-dim` / `--accent-deep` / `--accent-ink` | `#b6ff2e` / `#8fd414` / `#6f9f13` / `#141416` | Lime green — buttons, active tabs, logo tile, glows |
+| `--bevel` | inset light edge + inset dark edge | shared "lit top, shadowed bottom" on every raised surface |
+| `--critical` / `--warning` / `--info` / `--success` | red / amber / blue / lime | risk semantics only, never chrome |
+
+Depth rules — keep these when adding a screen:
+
+- **Raised** = `box-shadow: var(--bevel), <drop shadow>` plus a `translateY(-2px)` lift on hover.
+- **Recessed** (upload well, evidence rows, clause block) = `inset` shadow only.
+- **Physical key** (primary actions: Run analysis, Approve, doc tabs) = a solid
+  `0 Npx 0 var(--accent-deep)` base that collapses toward the surface on `:active`.
+- **Perspective** = `transform: perspective(…) rotateX(…)`. Apply it to chrome only —
+  never to `.canvas-stack`, `.pdf-page-canvas` or `.pdf-finding-overlay`, which the
+  smoke test measures against each other.
+- `.tilt-card` surfaces follow the pointer with a `--rx` / `--ry` tilt set by the
+  effect in `App.js` (fine pointers only, off under `prefers-reduced-motion`).
+- The lime perspective floor is `body::after` in `index.css`; the two lime glows are `body::before`.
 
 ## Screen map
 

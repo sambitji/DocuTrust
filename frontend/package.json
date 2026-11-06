@@ -14,6 +14,7 @@
     "build": "react-scripts build",
     "smoke": "node scripts/smoke.js",
     "smoke:live": "node scripts/smoke.js --live",
+    "pwa": "node scripts/pwacheck.js",
     "eject": "react-scripts eject"
   },
   "browserslist": {

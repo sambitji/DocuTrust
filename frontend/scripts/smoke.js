@@ -103,6 +103,16 @@ async function runAnalysis(page, { expectHighlights = true } = {}) {
 
   await page.goto(URL, { waitUntil: 'networkidle0', timeout: 30000 });
 
+  // The multi-tab shell opens on Overview; everything below drives the
+  // Review workspace (upload -> findings -> viewer), so switch to it first.
+  await page.evaluate(() => {
+    const tab = [...document.querySelectorAll('.app-tab')].find((t) =>
+      t.textContent.includes('Review workspace')
+    );
+    if (tab) tab.click();
+  });
+  await page.waitForSelector('.upload-zone', { timeout: 15000 });
+
   // --- Upload screen ---
   check('header shows DocuTrust', await page.$eval('.header-title', (e) => e.textContent).then((t) => t.includes('DocuTrust')));
   check('upload zone present', !!(await page.$('.upload-zone')));
